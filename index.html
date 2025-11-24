@@ -165,6 +165,7 @@
       <!-- Menu -->
       <div class="collapse navbar-collapse" id="mainNavbar">
         <ul class="navbar-nav ms-auto fw-semibold align-items-lg-center">
+          
           <li class="nav-item"><a href="#" class="nav-link active">Home</a></li>
 
           <!-- Services Dropdown -->
@@ -183,6 +184,7 @@
           <li class="nav-item"><a href="#industry-projects" class="nav-link">Industry Projects</a></li>
           <li class="nav-item"><a href="#training" class="nav-link">Industrial Training</a></li>
           <li class="nav-item"><a href="#about" class="nav-link">About</a></li>
+
         </ul>
       </div>
 
@@ -193,6 +195,7 @@
 <!-- Spacer -->
 <div class="header-spacer"></div>
 
+
 <!-- CSS -->
 <style>
   .fixed-header { position: fixed; top: 0; left: 0; width: 100%; z-index: 1050; }
@@ -202,60 +205,76 @@
 
   .job-alert {
     background: linear-gradient(90deg, #ff4d4d, #ff9a00);
-    color: #fff; padding: 6px 16px; border-radius: 50px;
-    box-shadow: 0 0 15px rgba(255,77,77,0.6);
+    color: #fff;
+    padding: 6px 16px;
+    border-radius: 50px;
     animation: pulse-glow 1.5s infinite alternate ease-in-out;
   }
 
-  @keyframes pulse-glow { from { transform: scale(1);} to { transform: scale(1.1);} }
+  @keyframes pulse-glow {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+  }
 
   .modern-navbar .nav-link {
-    color: #333!important; margin: 0 0.9rem; position: relative;
-    font-size: 1.1rem; font-weight: 600; height: 75px;
-    display: flex; align-items: center; transition: 0.3s;
+    color: #333!important;
+    margin: 0 0.9rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    height: 75px;
+    display: flex;
+    align-items: center;
+    transition: 0.3s;
   }
 
   .modern-navbar .nav-link:hover,
   .modern-navbar .nav-link.active {
-    color: #ff0000!important; transform: translateY(-2px);
+    color: #ff0000!important;
   }
 
-  .modern-navbar .nav-link::after {
-    content:""; width:0%; height:2px; background:#ff0000;
-    position:absolute; left:0; bottom:10px; transition:0.3s;
+  .btn-gradient {
+    background: linear-gradient(90deg, #004aad, #007bff);
+    color: #fff;
   }
-
-  .modern-navbar .nav-link:hover::after,
-  .modern-navbar .nav-link.active::after { width: 100%; }
-
-  .btn-gradient { background: linear-gradient(90deg,#004aad,#007bff); color:#fff; }
-  .btn-gradient:hover { background: linear-gradient(90deg,#007bff,#004aad); }
 
   .navbar-light .navbar-toggler-icon {
     background-image:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(0,0,0,0.85)' stroke-width='2' stroke-linecap='round' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
   }
 
   @media(max-width:992px){
-    .modern-navbar .nav-link{height:auto!important;margin:8px 0;font-size:1rem;}
+    .modern-navbar .nav-link{
+      height:auto!important;
+      margin:8px 0;
+      font-size:1rem;
+    }
   }
 
   @media(max-width:768px){
-    .topbar .container-fluid{flex-direction:column;text-align:center;gap:6px;}
-    .contact-info{flex-direction:column;gap:5px;text-align:center;}
-    .job-alert{font-size:11px;padding:4px 12px;}
+    .topbar .container-fluid{
+      flex-direction:column;
+      text-align:center;
+      gap:6px;
+    }
+    .contact-info{
+      flex-direction:column;
+      text-align:center;
+    }
     .modern-navbar{height:auto;padding:8px 0;}
     .header-spacer{height:220px!important;}
   }
 </style>
 
+
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- Mobile Auto Close Navbar -->
+<!-- ⭐ FIXED SCRIPT: Dropdown अब बंद नहीं होगा -->
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const navbar = document.getElementById('mainNavbar');
-  const navLinks = document.querySelectorAll('.nav-link, .dropdown-item');
+
+  // सभी normal links लेकिन dropdown-toggle को छोड़कर
+  const navLinks = document.querySelectorAll('.nav-link:not(.dropdown-toggle), .dropdown-item');
 
   navLinks.forEach(link => {
     link.addEventListener('click', () => {
@@ -267,6 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 </script>
+
 
 
 
