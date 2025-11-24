@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+  <title th:text="${pageTitle}">Edura Consulting</title>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Owl Carousel CSS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css">
+
+    <!-- OTP Script -->
+    <script th:inline="javascript">
+    var contextPath = '/edura';
+    function validateOTP(callFrom)	{
+        
+    	var username ='';
+    	if(callFrom==1){
+    	    username = document.getElementById("emailReg").value;
+    	} else {
+    		username = document.getElementById("emailLogin").value;
+    	}
+    	
+        if (username.trim() === '') {
+            alert('Please enter a username.');
+            return;
+        }
+
+        $.ajax({
+            type: 'GET',
+            url: 'valid-user/'+callFrom+'/'+ username,
+            success: function (response) {
+            	alert(JSON.stringify(response));
+                alert("OTP sent to " + username);
+                if(callFrom==1){
+                	 document.getElementById("otpInputGroupReg").style.display = "block";
+                }else {
+                	 document.getElementById("otpInputGroupLogin").style.display = "block";
+                }
+               
+            },
+            error: function (xhr, status, error) {
+                $('#error-message').text('Try Again After Some Time');
+                console.error('Error fetching captcha: ' + error);
+            }
+        });
+        
+    }
+    
+    
+    function loginbyOTP(callFrom){
+    	alert(callFrom);
+    	var username ='';  var otp ='';
+    	if(callFrom==1){
+    	    username = document.getElementById("emailReg").value;
+    	    otp = document.getElementById("otpInputReg").value;
+    	} else if(callFrom==2) {
+    		username = document.getElementById("emailLogin").value;
+    		otp = document.getElementById("otpInputLogin").value;
+    	} else if(callFrom==3) { //user id and Password
+    		username = document.getElementById("signinEmail").value;
+    		otp = document.getElementById("signinPassword").value;
+    	}
+    	alert(otp);
+        var password = sha256(otp);
+        var data = {
+            email: username,
+            password: password
+        };
+
+        $.ajax({
+            type: 'POST',
+            url: contextPath+'/auth',   // or contextPath + '/auth' if defined
+            contentType: 'application/json',
+            data: JSON.stringify(data),
+            success: function (response) {
+                $('#tokenInput').val(response.token);
+                $('#roleId').val(response.roleId);
+                $('#myForm').submit();
+            },
+            error: function (xhr, status, error) {
+                if (xhr.status === 401) {
+                    var errorMessage = xhr.responseText;
+                    $('#error-message').text('Invalid Username and Password');
+                    
+                } else {
+                    $('#error-message').text('Invalid Username and Password');
+                }
+            }
+        });
+    }
+    
+    document.addEventListener("DOMContentLoaded", function() {
+        setTimeout(function() {
+            var flashModal = new bootstrap.Modal(document.getElementById('flashSaleModal'));
+            flashModal.show();
+        }, 20000); // 10000 ms = 10 seconds
+    });
+
+</script>
+
+</head>
+
+<body> 
+<!-- 🌐 Top Info Bar + Navbar (Fixed Combo) -->
+<header class="fixed-header">
+  <!-- 🔹 Top Info Bar -->
+  <div class="topbar text-white py-2 px-4">
+    <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center">
+
+      <!-- Left: Contact Info -->
+      <div class="d-flex align-items-center fw-semibold fs-5 contact-info">
+        <a href="https://wa.me/919876543210" target="_blank" class="text-white text-decoration-none me-3">
+          <i class="fab fa-whatsapp me-1 text-success"></i> +91 89765 65340
+        </a>
+        <span><i class="fa fa-envelope me-1 text-warning"></i> info@eduraconsulting.com</span>
+      </div>
+
+      <!-- Center: Job Assurance -->
+      <div class="fw-bold text-uppercase small mt-2 mt-lg-0 job-alert">
+        🎆 100% Job Assurance Program | Enroll Today!
+      </div>
+
+      <!-- Right: Sign In / Join -->
+      <div class="d-flex align-items-center mt-2 mt-lg-0">
+        <a href="#" class="btn btn-sm btn-outline-light fw-bold me-2" data-bs-toggle="modal" data-bs-target="#signinModal">
+          <i class="fa fa-sign-in-alt me-1"></i> Sign In
+        </a>
+        <a href="#" class="btn btn-sm btn-gradient fw-bold" data-bs-toggle="modal" data-bs-target="#signupModal">
+          <i class="fa fa-user-plus me-1"></i> Join Now
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 🧭 Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm modern-navbar">
+    <div class="container">
+
+      <!-- Logo -->
+      <a href="#" class="navbar-brand d-flex align-items-center fw-bold text-primary">
+        <i class="fa fa-graduation-cap me-2 text-gradient"></i>
+        <span class="fs-5">Edura Consulting</span>
+      </a>
+
+      <!-- Toggler -->
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- Menu -->
+      <div class="collapse navbar-collapse" id="mainNavbar">
+        <ul class="navbar-nav ms-auto fw-semibold align-items-lg-center">
+          <li class="nav-item"><a href="#" class="nav-link active">Home</a></li>
+
+          <li class="nav-item dropdown">
+            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Services</a>
+            <ul class="dropdown-menu border-0 shadow rounded-3">
+              <li><a href="#paas" class="dropdown-item"><i class="fa-solid fa-briefcase me-2 text-primary"></i> Placement as a Service</a></li>
+              <li><a href="#it-consultancy" class="dropdown-item"><i class="fa-solid fa-code me-2 text-success"></i> IT Consultancy</a></li>
+              <li><a href="#dsc" class="dropdown-item"><i class="fa-solid fa-certificate me-2 text-warning"></i> Digital Certificates</a></li>
+            </ul>
+          </li>
+
+          <li class="nav-item"><a href="#internship" class="nav-link">Internship Program</a></li>
+          <li class="nav-item"><a href="#industry-projects" class="nav-link">Industry Projects</a></li>
+          <li class="nav-item"><a href="#training" class="nav-link">Industrial Training</a></li>
+          <li class="nav-item"><a href="#about" class="nav-link">About</a></li>
+        </ul>
+      </div>
+
+    </div>
+  </nav>
+</header>
+
+<!-- 🔹 Auto spacing below header -->
+<div class="header-spacer"></div>
+
+
+<!-- 🎨 Custom Styling -->
+<style>
+  /* Combined Fixed Header */
+  .fixed-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1050;
+  }
+
+  /* Topbar */
+  .topbar {
+    background: linear-gradient(90deg, #0a1930, #004aad);
+  }
+
+  /* Navbar Style */
+  .modern-navbar {
+    background: #fff;
+    border-top: 1px solid rgba(0,0,0,0.05);
+    height: 85px;
+  }
+
+  /* Initial Spacer */
+  .header-spacer {
+    height: 130px;
+  }
+
+  /* Job Alert Animation */
+  .job-alert {
+    background: linear-gradient(90deg, #ff4d4d, #ff9a00);
+    color: #fff;
+    padding: 6px 16px;
+    border-radius: 50px;
+    box-shadow: 0 0 15px rgba(255, 77, 77, 0.6);
+    animation: pulse-glow 1.5s infinite alternate ease-in-out;
+  }
+
+  @keyframes pulse-glow {
+    from { transform: scale(1); opacity: 0.9; }
+    to { transform: scale(1.1); opacity: 1; }
+  }
+
+  /* Navbar Links */
+  .modern-navbar .nav-link {
+    color: #333 !important;
+    margin: 0 0.9rem;
+    position: relative;
+    font-size: 1.1rem;
+    font-weight: 600;
+    height: 75px;
+    display: flex;
+    align-items: center;
+    transition: 0.3s;
+  }
+
+  .modern-navbar .nav-link:hover,
+  .modern-navbar .nav-link.active {
+    color: #ff0000 !important;
+    transform: translateY(-2px);
+  }
+
+  .modern-navbar .nav-link::after {
+    content: "";
+    width: 0%;
+    height: 2px;
+    background: #ff0000;
+    position: absolute;
+    left: 0;
+    bottom: 10px;
+    transition: 0.3s;
+  }
+
+  .modern-navbar .nav-link:hover::after,
+  .modern-navbar .nav-link.active::after {
+    width: 100%;
+  }
+
+  /* Gradient Button */
+  .btn-gradient {
+    background: linear-gradient(90deg, #004aad, #007bff);
+    color: #fff;
+    border: none;
+  }
+
+  .btn-gradient:hover {
+    background: linear-gradient(90deg, #007bff, #004aad);
+    transform: translateY(-2px);
+    box-shadow: 0 0 12px rgba(13, 110, 253, 0.5);
+  }
+
+  /* 🔧 Fix Navbar Toggler Icon Color */
+  .navbar-light .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(0,0,0,0.85)' stroke-width='2' stroke-linecap='round' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+  }
+
+  /* 📱 FULL RESPONSIVE FIX */
+  @media (max-width: 992px) {
+    .modern-navbar .nav-link {
+      height: auto !important;
+      margin: 8px 0;
+      font-size: 1rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .topbar .container-fluid {
+      flex-direction: column;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .contact-info {
+      flex-direction: column;
+      gap: 5px;
+      text-align: center;
+    }
+
+    .job-alert {
+      font-size: 11px;
+      padding: 4px 12px;
+    }
+
+    .modern-navbar {
+      height: auto;
+      padding: 8px 0;
+    }
+
+    /* Mobile spacer to stop content overlap */
+    .header-spacer {
+      height: 220px !important;
+    }
+  }
+</style>
+
+<!-- ✅ REQUIRED Bootstrap JS (Without This Navbar Will Not Open) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<!-- 🌟 Corporate Hero Carousel (Fully Responsive) -->
+<div id="heroCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="3500">
+
+  <div class="carousel-inner hero-carousel">
+
+    <!-- 1️⃣ Web Development -->
+    <div class="carousel-item active hero-slide">
+      <div class="hero-overlay"></div>
+
+      <div class="container hero-content">
+        <div class="row align-items-center hero-row">
+
+          <div class="col-lg-6 hero-text">
+            <h1 class="fw-bold display-5 mb-3 text-warning">💻 Become a Full Stack Developer</h1>
+            <p class="lead mb-3">Master MERN, Java, and Angular with real-world projects.</p>
+            <p class="fw-semibold text-light">Launch your web development career with confidence.</p>
+          </div>
+
+          <div class="col-lg-5 text-center hero-img">
+            <img src="/edura/img/homepage/image10.jpg" class="img-fluid rounded-4 shadow-lg border border-warning border-3 bg-white p-3">
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- 2️⃣ Red Hat Certification -->
+    <div class="carousel-item hero-slide">
+      <div class="hero-overlay red-overlay"></div>
+
+      <div class="container hero-content">
+        <div class="row align-items-center hero-row">
+
+          <div class="col-lg-6 hero-text">
+            <h1 class="fw-bold display-5 mb-3 text-danger">🎩 Red Hat Certification Program</h1>
+            <p class="lead mb-3">Become enterprise-ready Linux/DevOps expert — EX200, EX294 & more.</p>
+            <p class="fw-semibold text-light">Expert-led labs and hands-on enterprise scenarios.</p>
+          </div>
+
+          <div class="col-lg-5 text-center hero-img">
+            <img src="/edura/img/homepage/image11.jpg" class="img-fluid rounded-4 shadow-lg border border-danger border-3 bg-white p-4">
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- 3️⃣ AI & ML -->
+    <div class="carousel-item hero-slide">
+      <div class="hero-overlay blue-overlay"></div>
+
+      <div class="container hero-content">
+        <div class="row align-items-center hero-row">
+
+          <div class="col-lg-6 hero-text">
+            <h1 class="fw-bold display-5 mb-3 text-info">🤖 Master AI & Machine Learning</h1>
+            <p class="lead mb-3">Hands-on training with Python, TensorFlow & Generative AI.</p>
+            <p class="fw-semibold text-light">Turn data into intelligence.</p>
+          </div>
+
+          <div class="col-lg-5 text-center hero-img">
+            <img src="/edura/img/homepage/image12.jpg" class="img-fluid rounded-4 shadow-lg border border-info border-3 bg-white p-3">
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- 4️⃣ Cybersecurity -->
+    <div class="carousel-item hero-slide">
+      <div class="hero-overlay dark-overlay"></div>
+
+      <div class="container hero-content">
+        <div class="row align-items-center hero-row">
+
+          <div class="col-lg-6 hero-text">
+            <h1 class="fw-bold display-5 mb-3 text-warning">🔐 Cybersecurity & Ethical Hacking</h1>
+            <p class="lead mb-3">Defend systems, secure networks, protect cloud environments.</p>
+            <p class="fw-semibold text-light">Become a cyber defender!</p>
+          </div>
+
+          <div class="col-lg-5 text-center hero-img">
+            <img src="/edura/img/homepage/image13.jpg" class="img-fluid rounded-4 shadow-lg border border-warning border-3 bg-white p-3">
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- 5️⃣ DevOps -->
+    <div class="carousel-item hero-slide">
+      <div class="hero-overlay navy-overlay"></div>
+
+      <div class="container hero-content">
+        <div class="row align-items-center hero-row">
+
+          <div class="col-lg-6 hero-text">
+            <h1 class="fw-bold display-5 mb-3 text-info">⚙️ Master DevOps Tools</h1>
+            <p class="lead mb-3">Work with Docker, Jenkins, Kubernetes & Ansible.</p>
+            <p class="fw-semibold text-light">Build CI/CD pipelines with ease.</p>
+          </div>
+
+          <div class="col-lg-5 text-center hero-img">
+            <img src="/edura/img/homepage/image14.jpg" class="img-fluid rounded-4 shadow-lg border border-info border-3 bg-white p-3">
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 🌐 HERO RESPONSIVE CSS -->
+<style>
+/* Desktop Full Height */
+.hero-carousel, 
+.hero-slide {
+  height: 100vh;
+  position: relative;
+}
+
+/* Overlay */
+.hero-overlay {
+  position: absolute;
+  top:0; left:0;
+  width:100%; height:100%;
+  background: linear-gradient(120deg, rgba(0,0,0,0.85), rgba(20,0,50,0.6));
+  z-index: 1;
+}
+
+.red-overlay { background: linear-gradient(120deg, rgba(0,0,0,0.85), rgba(60,0,0,0.6)); }
+.blue-overlay { background: linear-gradient(120deg, rgba(0,0,0,0.85), rgba(0,20,60,0.6)); }
+.dark-overlay { background: linear-gradient(120deg, rgba(0,0,0,0.85), rgba(0,0,0,0.8)); }
+.navy-overlay { background: linear-gradient(120deg, rgba(0,0,0,0.85), rgba(10,30,60,0.6)); }
+
+/* Content always centered */
+.hero-content {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+
+.hero-img img {
+  max-height: 420px;
+}
+
+/* 🔥 MOBILE OPTIMIZATION */
+@media (max-width: 768px) {
+
+  .hero-carousel, .hero-slide {
+    height: auto !important;
+    padding: 70px 0 60px;
+  }
+
+  .hero-content {
+    position: relative;
+    transform: none;
+    top: 0; left: 0;
+    padding: 20px;
+  }
+
+  .hero-row {
+    flex-direction: column-reverse !important;
+    text-align: center;
+  }
+
+  .hero-img img {
+    max-height: 260px !important;
+    margin-top: 20px;
+  }
+
+  h1 {
+    font-size: 1.9rem !important;
+  }
+
+  .lead {
+    font-size: 1rem !important;
+  }
+}
+
+@media (max-width: 576px) {
+  .hero-img img {
+    max-height: 230px !important;
+  }
+}
+</style>
+
+  <!-- Controls -->
+  <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon"></span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+    <span class="carousel-control-next-icon"></span>
+  </button>
+</div>
+
+
+ 
+
+    <!-- Courses Section -->
+<div class="container-xxl py-5">
+    <div class="container">
+        <div class="text-center">
+            <h6 class="section-title bg-white text-center text-primary px-3">Courses</h6>
+            <h1 class="mb-5">Popular Courses</h1>
+        </div>
+        <div class="row g-4 justify-content-center">
+            <div th:each="course : ${courses}" class="col-lg-4 col-md-6">
+                <div class="course-item bg-light">
+                    <!-- Image with overlay buttons -->
+                    <div class="position-relative overflow-hidden">
+                        <img class="img-fluid" th:src="@{${course.imagePath}}" th:alt="${course.title}">
+                        <div class="w-100 d-flex justify-content-center position-absolute bottom-0 start-0 mb-4" style="z-index:2;">
+                            <a th:href="@{'/courses/' + ${course.courseId}}" 
+                               class="flex-shrink-0 btn btn-sm btn-primary px-3 border-end"
+                               style="border-radius: 30px 0 0 30px;">Read More</a>
+                            <a th:href="@{'/courses/enroll/' + ${course.courseId}}" 
+                               class="flex-shrink-0 btn btn-sm btn-primary px-3"
+                               style="border-radius: 0 30px 30px 0;">Join Now</a>
+                        </div>
+                    </div>
+
+                    <!-- Course info -->
+                    <div class="text-center p-4 pb-0">
+                        <h3 class="mb-0" th:text="${course.price}">$149.00</h3>
+                        <h5 class="mb-4" th:text="${course.title}">Course Title</h5>
+                    </div>
+
+                    <!-- Meta info -->
+                    <div class="d-flex border-top">
+                        <small class="flex-fill text-center border-end py-2">
+                            <i class="fa fa-user-tie text-primary me-2"></i>
+                            <span th:text="${course.instructor}">Instructor</span>
+                        </small>
+                        <small class="flex-fill text-center border-end py-2">
+                            <i class="fa fa-clock text-primary me-2"></i>
+                            <span th:text="${course.duration}">1.5 Hrs</span>
+                        </small>
+                        <small class="flex-fill text-center py-2">
+                            <i class="fa fa-user text-primary me-2"></i>
+                            <span th:text="${course.batchSize}">30 Students</span>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+    
+
+
+
+
+  
+
+
+
+	<!-- Signup Modal -->
+	<div class="modal fade" id="signupModal" tabindex="-1"
+		aria-labelledby="signupModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+				<!-- Header -->
+				<div class="modal-header">
+					<h5 class="modal-title" id="signupModalLabel">Email
+						Verification</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal"
+						aria-label="Close"></button>
+				</div>
+				<!-- Body -->
+				<div class="modal-body">
+					<form id="signupForm">
+						<!-- Email -->
+						<div class="mb-3">
+							<label for="email" class="form-label">Email address</label>
+							<div class="input-group">
+								<input type="email" class="form-control" id="emailReg"
+									placeholder="Enter your email" required>
+								<button type="button" class="btn btn-outline-primary"
+									id="sendOtpBtnReg" onclick="validateOTP('1');"  >Send OTP</button>
+							</div>
+						</div>
+						<!-- OTP -->
+						<div class="mb-3" id="otpInputGroupReg" style="display: none;">
+							<label for="otp" class="form-label">Enter OTP</label> <input
+								type="text" class="form-control" id="otpInputReg"
+								placeholder="Enter OTP" required>
+						</div>
+						<!-- Submit -->
+						<input type="button" class="btn btn-primary w-100" onclick="loginbyOTP(1);" value="Verify & Register"/>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- Sign In Modal -->
+	<div class="modal fade" id="signinModal" tabindex="-1"
+		aria-labelledby="signinModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="signinModalLabel">Sign In</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal"
+						aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<!-- Tabs for Login Type -->
+					<ul class="nav nav-tabs mb-3" id="loginTab" role="tablist">
+						<li class="nav-item" role="presentation">
+							<button class="nav-link active" id="byPass-tab"
+								data-bs-toggle="tab" data-bs-target="#byPass" type="button"
+								role="tab">Email & Password</button>
+						</li>
+						<li class="nav-item" role="presentation">
+							<button class="nav-link" id="byOTP-tab" data-bs-toggle="tab"
+								data-bs-target="#byOTP" type="button" role="tab">Login
+								with OTP</button>
+						</li>
+					</ul>
+					<div class="tab-content">
+						<!-- Email and Password Form -->
+						<div class="tab-pane fade show active" id="byPass" role="tabpanel">
+							<form>
+								<div class="mb-3">
+									<label for="signinEmail" class="form-label">Email
+										address</label> <input type="email" class="form-control"
+										id="signinEmail" required>
+								</div>
+								<div class="mb-3">
+									<label for="signinPassword" class="form-label">Password</label>
+									<input type="password" class="form-control" id="signinPassword"
+										required>
+								</div>
+								<!-- <button type="submit" class="btn btn-primary w-100">Sign In</button> -->
+								<input type="button" class="btn btn-primary" onclick="loginbyOTP(3);"  value="Sign In" />
+							</form>
+						</div>
+						<!-- OTP Form -->
+						<div class="tab-pane fade" id="byOTP" role="tabpanel">
+							<form>
+								<div class="mb-3">
+									<label for="email" class="form-label">Email address</label>
+									<div class="input-group">
+										<input type="email" class="form-control" id="emailLogin"
+											placeholder="Enter your email" required>
+										<button type="button" class="btn btn-outline-primary"
+											id="sendOtpBtn" onclick="validateOTP('2');">Send OTP</button>
+									</div>
+								</div>
+								<!-- OTP -->
+								<div class="mb-3" id="otpInputGroupLogin" style="display: none;">
+									<label for="otpInput" class="form-label">OTP</label> <input
+										type="text" class="form-control" id="otpInputLogin" maxlength="6"
+										placeholder="Enter the OTP">
+								</div>
+								<div class="mb-3 d-grid" id="verifyOtpBtnGroup"
+									style="display: none;">
+									<input type="button" class="btn btn-primary" onclick="loginbyOTP(2);"  value="Verify & Sign In" />
+										
+								</div>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+
+	<form id="myForm" action="home" method="post">
+		<input type="hidden" name="token" id="tokenInput" value="" />
+		<input type="hidden" name="roleId" id="roleId" value="" /> 
+	</form>
+
+	<!-- Back to Top -->
+    <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
+
+    <!-- JavaScript Libraries -->
+    <script th:src="@{https://code.jquery.com/jquery-3.4.1.min.js}"></script>
+    <script th:src="@{https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/lib/wow/wow.min.js}"></script>
+    <script th:src="@{/lib/easing/easing.min.js}"></script>
+    <script th:src="@{/lib/waypoints/waypoints.min.js}"></script>
+    <script th:src="@{/lib/owlcarousel/owl.carousel.min.js}"></script>
+
+    <!-- Template Javascript -->
+    <script th:src="@{/js/main.js}"></script>
+    <script th:src="@{/js/login.js}"></script>
+    <script th:src="@{/js/sha256.js}"></script>
+    
+    
+    
+    <!-- Flash Sale Offer Modal -->
+<!-- Industry Oriented Program Modal -->
+<div class="modal fade" id="flashSaleModal" tabindex="-1" aria-labelledby="flashSaleModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      
+      <!-- Header -->
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold" id="flashSaleModalLabel">
+          🎓 Industry Oriented Program – Special Event
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      
+      <!-- Body -->
+      <div class="modal-body text-center">
+        <h4 class="text-danger mb-3">📅 20th October 2025</h4>
+        <h5 class="mb-4">📍 Gayan Engineering College, Noida</h5>
+        
+        <p class="fw-bold mb-3">Join us for an exclusive Industry-Oriented Program with IT Industry Experts:</p>
+        
+        <ul class="list-unstyled">
+          <li>👨‍💼 <b>Mr. XYZ</b>, Product Delivery Head, <span class="text-success">TCS</span></li>
+          <li>🧑‍💻 <b>Solution Architect</b>, <span class="text-info">IBM</span></li>
+        </ul>
+        
+        <p class="mt-3">Learn directly from top industry leaders and gain real-world insights into IT project delivery and solution architecture.</p>
+        
+        <a href="/programs/industry-oriented" class="btn btn-success px-4 py-2 fw-bold">
+          Register Now <i class="fa fa-arrow-right ms-2"></i>
+        </a>
+      </div>
+      
+      <!-- Footer -->
+      <div class="modal-footer">
+        <small class="text-muted">Limited Seats • Certificates Provided • Don’t Miss Out 🚀</small>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+
+
+
+<!-- 🌟 Placements-as-a-Service (PaaS) -->
+<section id="paas" class="py-5 bg-light" style="scroll-margin-top: 90px;">
+  <div class="container text-center" data-aos="fade-up">
+
+    <h2 class="fw-bold mb-3 display-5 mt-4" style="color:#0f172a; font-size:2.9rem;">
+      Placements-as-a-Service <span class="text-gradient">(PaaS)</span>
+    </h2>
+
+    <p class="lead mx-auto mb-4" style="max-width:900px; color:#334155; font-size:1.25rem; line-height:1.8;">
+      🚀 A next-generation hiring ecosystem connecting <b>Colleges</b>, <b>Students</b>, and <b>Recruiters</b>.  
+      From <b>campus readiness</b> to <b>final placement</b> — powered by <b>AI-driven analytics</b> and industry collaboration.  
+    </p>
+
+    <p class="fw-semibold mx-auto mb-5" style="color:#0f172a; font-size:1.2rem;">
+      🎓 Students from <b>BCA, BSc (CS/IT), MCA, BTech,</b> and <b>BCS</b> programs can apply and enhance their placement readiness.
+    </p>
+
+    <div class="row g-4 justify-content-center">
+      <!-- Colleges -->
+      <div class="col-md-4">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100">
+          <img src="/edura/img/homepage/image15.jpg" 
+               class="card-img-top" alt="Colleges">
+          <div class="card-body p-4">
+            <div class="icon-circle bg-primary text-white mx-auto mb-3">
+              <i class="fa-solid fa-school fa-lg"></i>
+            </div>
+            <h5 class="fw-bold mb-3" style="font-size:1.4rem; color:#1e293b;">Colleges</h5>
+            <ul class="list-unstyled text-start" style="color:#475569; font-size:1.15rem; line-height:1.8;">
+              <li>🏫 Automate placement operations easily</li>
+              <li>📊 Track student outcomes with analytics</li>
+              <li>🎓 Improve NAAC ranking with insights</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Students -->
+      <div class="col-md-4">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100">
+          <img src="/edura/img/homepage/image16.jpg" 
+               class="card-img-top" alt="Students">
+          <div class="card-body p-4">
+            <div class="icon-circle bg-success text-white mx-auto mb-3">
+              <i class="fa-solid fa-user-graduate fa-lg"></i>
+            </div>
+            <h5 class="fw-bold mb-3" style="font-size:1.4rem; color:#1e293b;">Students</h5>
+            <ul class="list-unstyled text-start" style="color:#475569; font-size:1.15rem; line-height:1.8;">
+              <li>🧠 AI-based skill assessments & career guidance</li>
+              <li>💼 Verified internship & job partners</li>
+              <li>📝 Resume building & interview preparation</li>
+              <li>🎯 For BCA, BSc (CS/IT), MCA, BTech & BCS students</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recruiters -->
+      <div class="col-md-4">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100">
+          <img src="/edura/img/homepage/image17.jpg" 
+               class="card-img-top" alt="Recruiters">
+          <div class="card-body p-4">
+            <div class="icon-circle bg-info text-white mx-auto mb-3">
+              <i class="fa-solid fa-briefcase fa-lg"></i>
+            </div>
+            <h5 class="fw-bold mb-3" style="font-size:1.4rem; color:#1e293b;">Recruiters</h5>
+            <ul class="list-unstyled text-start" style="color:#475569; font-size:1.15rem; line-height:1.8;">
+              <li>🤝 Hire pre-trained, job-ready talent</li>
+              <li>⚡ Reduce hiring time by up to 60%</li>
+              <li>📂 Access verified candidate profiles</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <a href="#" class="btn btn-gradient mt-5 px-4 py-3 fw-bold shadow" style="font-size:1.15rem;">
+      Learn More <i class="fas fa-arrow-right ms-2"></i>
+    </a>
+  </div>
+</section>
+
+<!-- 💻 IT Consultancy (ITC) -->
+<section id="it-consultancy" class="py-5 bg-white" style="scroll-margin-top: 90px;">
+  <div class="container text-center" data-aos="fade-up">
+
+    <h2 class="fw-bold mb-3 display-5 mt-4" style="color:#0f172a; font-size:2.9rem;">
+      IT Consultancy <span class="text-gradient">(ITC)</span>
+    </h2>
+
+    <p class="lead mx-auto mb-5" style="max-width:850px; color:#334155; font-size:1.25rem; line-height:1.8;">
+      💻 Empower your organization with <b>IT strategy</b>, <b>digital innovation</b>, and <b>enterprise-grade security</b> solutions.
+    </p>
+
+    <div class="row g-4 justify-content-center">
+      <!-- Startups -->
+      <div class="col-md-4">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100">
+          <img src="/edura/img/homepage/image18.jpg" 
+               class="card-img-top" alt="Startups">
+          <div class="card-body p-4">
+            <div class="icon-circle bg-warning text-dark mx-auto mb-3">
+              <i class="fa-solid fa-lightbulb"></i>
+            </div>
+            <h5 class="fw-bold mb-3" style="font-size:1.4rem; color:#1e293b;">Startups</h5>
+            <ul class="list-unstyled text-start" style="color:#475569; font-size:1.15rem; line-height:1.8;">
+              <li>🚀 MVP & prototype development</li>
+              <li>☁️ Cloud strategy & deployment</li>
+              <li>💡 Cost-efficient tech guidance</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Enterprises -->
+      <div class="col-md-4">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100">
+          <img src="/edura/img/homepage/image19.jpg" 
+               class="card-img-top" alt="Enterprises">
+          <div class="card-body p-4">
+            <div class="icon-circle bg-danger text-white mx-auto mb-3">
+              <i class="fa-solid fa-building"></i>
+            </div>
+            <h5 class="fw-bold mb-3" style="font-size:1.4rem; color:#1e293b;">Enterprises</h5>
+            <ul class="list-unstyled text-start" style="color:#475569; font-size:1.15rem; line-height:1.8;">
+              <li>🔒 Cybersecurity & data compliance</li>
+              <li>⚙️ Process automation & ERP setup</li>
+              <li>📈 Digital transformation strategy</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <a href="#" class="btn btn-gradient mt-5 px-4 py-3 fw-bold shadow" style="font-size:1.15rem;">
+      Explore Services <i class="fas fa-arrow-right ms-2"></i>
+    </a>
+  </div>
+</section>
+
+<!-- 🔐 Digital Signature Certificate (DSC) -->
+<section id="dsc" class="py-5 bg-light" style="scroll-margin-top: 90px;">
+  <div class="container text-center" data-aos="fade-up">
+
+    <h2 class="fw-bold mb-3 display-5 mt-4" style="color:#0f172a; font-size:2.9rem;">
+      Digital Signature Certificate <span class="text-gradient">(DSC)</span>
+    </h2>
+
+    <p class="lead mx-auto mb-5" style="max-width:850px; color:#334155; font-size:1.25rem; line-height:1.8;">
+      🔐 Safeguard your digital identity with government-approved <b>Digital Signatures</b> for secure and verified transactions.
+    </p>
+
+    <div class="row g-4 justify-content-center">
+      <!-- Individuals -->
+      <div class="col-md-4">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100">
+          <img src="/edura/img/homepage/image20.jpg" 
+               class="card-img-top" alt="Individuals">
+          <div class="card-body p-4">
+            <div class="icon-circle bg-primary text-white mx-auto mb-3">
+              <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <h5 class="fw-bold mb-3" style="font-size:1.4rem; color:#1e293b;">Individuals</h5>
+            <ul class="list-unstyled text-start" style="color:#475569; font-size:1.15rem; line-height:1.8;">
+              <li>🧾 Sign & verify official documents</li>
+              <li>🔐 100% data privacy guaranteed</li>
+              <li>📥 Use for GST, ITR & government portals</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Organizations -->
+      <div class="col-md-4">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100">
+          <img src="/edura/img/homepage/image2.jpeg" 
+               class="card-img-top" alt="Organizations">
+          <div class="card-body p-4">
+            <div class="icon-circle bg-success text-white mx-auto mb-3">
+              <i class="fa-solid fa-building-shield"></i>
+            </div>
+            <h5 class="fw-bold mb-3" style="font-size:1.4rem; color:#1e293b;">Organizations</h5>
+            <ul class="list-unstyled text-start" style="color:#475569; font-size:1.15rem; line-height:1.8;">
+              <li>🏢 File e-tenders & digital contracts</li>
+              <li>🧠 Secure authentication for staff</li>
+              <li>📂 Legally valid & certified signatures</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Government -->
+      <div class="col-md-4">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100">
+          <img src="/edura/img/homepage/image21.jpg"
+               class="card-img-top" alt="Government">
+          <div class="card-body p-4">
+            <div class="icon-circle bg-warning text-dark mx-auto mb-3">
+              <i class="fa-solid fa-landmark-flag"></i>
+            </div>
+            <h5 class="fw-bold mb-3" style="font-size:1.4rem; color:#1e293b;">Government Entities</h5>
+            <ul class="list-unstyled text-start" style="color:#475569; font-size:1.15rem; line-height:1.8;">
+              <li>🏛️ e-Governance & inter-department exchange</li>
+              <li>🔏 Secure signing & identity verification</li>
+              <li>📊 Simplified record & compliance workflow</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <a href="#" class="btn btn-gradient mt-5 px-4 py-3 fw-bold shadow" style="font-size:1.15rem;">
+      Get Your DSC <i class="fas fa-arrow-right ms-2"></i>
+    </a>
+  </div>
+</section>
+
+<style>
+  .icon-circle {
+    width: 65px;
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+  }
+  .text-gradient {
+    background: linear-gradient(90deg, #4f46e5, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .btn-gradient {
+    background: linear-gradient(90deg, #4f46e5, #06b6d4);
+    color: #fff;
+    border: none;
+    transition: all 0.3s ease;
+  }
+  .btn-gradient:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+  }
+</style>
+
+
+
+
+<!-- 🎓 Internship Program (Enhanced with Degree Eligibility + Corporate Style) -->
+<section id="internship" class="py-5 mt-5" style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); position: relative; z-index:1; color: #111827;">
+  <div class="container" data-aos="fade-up">
+
+    <!-- Heading -->
+    <div class="text-center mb-5">
+      <h2 class="fw-bold mb-3 display-5 mt-4" style="color:#0f172a; font-size:3rem;">
+        College Student <span class="text-gradient">Internship Program</span>
+      </h2>
+      <p class="lead mx-auto" style="max-width:850px; color:#1f2937; font-size:1.35rem;">
+        🎓 Step into the professional world with <b>industry-certified internships</b> designed for
+        <span class="fw-bold" style="color:#065f46;">Developers</span>,
+        <span class="fw-bold" style="color:#065f46;">Cybersecurity Analysts</span>, and
+        <span class="fw-bold" style="color:#065f46;">Data Scientists</span>.
+      </p>
+      <p class="fw-semibold mt-3 mb-4" style="color:#0f172a; font-size:1.25rem;">
+        👨‍🎓 Open for students pursuing <b>BCA, BSc (CS/IT), MCA, BTech</b>, and <b>BCS</b> — build your industry-ready profile today!
+      </p>
+      <div class="mt-3">
+        <span class="badge bg-success text-white px-3 py-2 me-2">3-Month Internship</span>
+        <span class="badge bg-primary text-white px-3 py-2">6-Month Advanced Program</span>
+      </div>
+    </div>
+
+    <!-- 🌟 Full Stack Development -->
+    <div class="row align-items-center mb-5 g-4">
+      <div class="col-md-6" data-aos="fade-right">
+        <h3 class="fw-bold mb-3" style="color:#0f172a; font-size:1.9rem;">Full Stack Development</h3>
+        <p class="lead mb-4" style="color:#1f2937; font-size:1.2rem;">
+          Learn <b>HTML, CSS, React, Node.js</b> and build full-scale web applications with real client projects under mentor guidance.
+        </p>
+        <ul class="list-unstyled big-list" style="color:#1f2937; font-size:1.2rem; line-height:1.9;">
+          <li>💻 Frontend + Backend integrated projects</li>
+          <li>🌐 Version control & GitHub collaboration</li>
+          <li>🎨 Responsive and modern UI design skills</li>
+          <li>🎓 For BCA, BSc (CS/IT), MCA, BTech & BCS students</li>
+        </ul>
+      </div>
+      <div class="col-md-6" data-aos="fade-left">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 project-card">
+          <img src="/edura/img/homepage/image3.jpeg"
+            class="card-img-top" alt="Full Stack Development">
+        </div>
+      </div>
+    </div>
+
+    <!-- 🛡️ Cybersecurity -->
+    <div class="row align-items-center mb-5 flex-md-row-reverse g-4">
+      <div class="col-md-6" data-aos="fade-left">
+        <h3 class="fw-bold mb-3" style="color:#0f172a; font-size:1.9rem;">Cybersecurity & Ethical Hacking</h3>
+        <p class="lead mb-4" style="color:#1f2937; font-size:1.2rem;">
+          Learn <b>vulnerability testing, threat analysis,</b> and how to protect real systems from cyberattacks with hands-on labs.
+        </p>
+        <ul class="list-unstyled big-list" style="color:#1f2937; font-size:1.2rem; line-height:1.9;">
+          <li>🕵️ Realistic penetration testing tasks</li>
+          <li>🔐 OWASP & network security fundamentals</li>
+          <li>🧠 System defense and threat simulations</li>
+          <li>🎓 Ideal for MCA, BTech, BCA, BSc (CS/IT) & BCS students</li>
+        </ul>
+      </div>
+      <div class="col-md-6" data-aos="fade-right">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 project-card">
+          <img src="/edura/img/homepage/image4.jpg"
+            class="card-img-top" alt="Cybersecurity & Ethical Hacking">
+        </div>
+      </div>
+    </div>
+
+    <!-- 🤖 Data Science -->
+    <div class="row align-items-center mb-5 g-4">
+      <div class="col-md-6" data-aos="fade-right">
+        <h3 class="fw-bold mb-3" style="color:#0f172a; font-size:1.9rem;">Data Science & Artificial Intelligence</h3>
+        <p class="lead mb-4" style="color:#1f2937; font-size:1.2rem;">
+          Master <b>Python, Pandas, and Machine Learning</b> to analyze datasets and build predictive models for real-world problems.
+        </p>
+        <ul class="list-unstyled big-list" style="color:#1f2937; font-size:1.2rem; line-height:1.9;">
+          <li>📊 Data visualization with Power BI / Matplotlib</li>
+          <li>🤖 Predictive modeling & AI tools</li>
+          <li>📈 Real datasets from industry use-cases</li>
+          <li>🎓 Open for BCA, BSc (CS/IT), MCA, BTech & BCS programs</li>
+        </ul>
+      </div>
+      <div class="col-md-6" data-aos="fade-left">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 project-card">
+          <img src="/edura/img/homepage/image5.jpg"
+            class="card-img-top" alt="Data Science & AI">
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 🌟 WHY JOIN OUR INTERNSHIP -->
+<section id="why-internship" class="py-5" style="background: linear-gradient(135deg,#f0fdfa 0%,#d1fae5 100%); position:relative; z-index:1; color:#111827;">
+  <div class="container" data-aos="fade-up">
+
+    <!-- Heading -->
+    <div class="text-center mb-5">
+      <h2 class="fw-bold display-5" style="color:#0f172a; font-size:2.8rem;">Why Join Our Internship?</h2>
+      <p class="lead mt-3" style="max-width:850px; margin:auto; color:#1f2937; font-size:1.25rem;">
+        Unlock your potential with our <b>hands-on internship program</b> designed to prepare students for the real-world tech industry.
+      </p>
+      <p class="fw-semibold mt-3" style="color:#0f172a; font-size:1.2rem;">
+        📚 Best suited for students from <b>BCA, BSc (CS/IT), MCA, BTech,</b> and <b>BCS</b> backgrounds.
+      </p>
+    </div>
+
+    <!-- Cards -->
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="card internship-card h-100 p-4 border-0 shadow-sm rounded-4">
+          <i class="fa-solid fa-laptop-code fa-2x text-success mb-3"></i>
+          <h5 class="fw-bold mb-2" style="color:#0f172a; font-size:1.4rem;">Real-World Project Experience</h5>
+          <p class="fs-5" style="color:#1f2937;">Gain <b>practical skills</b> and build your portfolio through live industry projects with verified certification.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card internship-card h-100 p-4 border-0 shadow-sm rounded-4">
+          <i class="fa-solid fa-chalkboard-user fa-2x text-primary mb-3"></i>
+          <h5 class="fw-bold mb-2" style="color:#0f172a; font-size:1.4rem;">Learn From Industry Mentors</h5>
+          <p class="fs-5" style="color:#1f2937;">Get <b>personal guidance</b> from professionals through interactive live sessions and workshops.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card internship-card h-100 p-4 border-0 shadow-sm rounded-4">
+          <i class="fa-solid fa-clock fa-2x text-warning mb-3"></i>
+          <h5 class="fw-bold mb-2" style="color:#0f172a; font-size:1.4rem;">Flexible Schedules</h5>
+          <p class="fs-5" style="color:#1f2937;">Our <b>student-friendly timings</b> make it easy to balance academics with internship learning.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card internship-card h-100 p-4 border-0 shadow-sm rounded-4">
+          <i class="fa-solid fa-briefcase fa-2x text-danger mb-3"></i>
+          <h5 class="fw-bold mb-2" style="color:#0f172a; font-size:1.4rem;">Career Guidance & Placement</h5>
+          <p class="fs-5" style="color:#1f2937;">Receive <b>resume assistance</b>, interview preparation, and dedicated <b>placement support</b>.</p>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card internship-card h-100 p-4 border-0 shadow-sm rounded-4">
+          <i class="fa-solid fa-clipboard-check fa-2x text-info mb-3"></i>
+          <h5 class="fw-bold mb-2" style="color:#0f172a; font-size:1.4rem;">Hands-On Assignments</h5>
+          <p class="fs-5" style="color:#1f2937;">Work on <b>real-world challenges</b> to build confidence and gain in-depth technical expertise.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="text-center mt-5">
+      <a href="/apply-internship" class="btn btn-gradient px-5 py-3 fw-bold shadow" style="font-size:1.2rem;">
+        Apply for Internship <i class="fas fa-arrow-right ms-2"></i>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- 🌈 Styles -->
+<style>
+
+/* ==================== GLOBAL MOBILE RESPONSIVE FIX ==================== */
+@media (max-width: 768px) {
+
+  /* --- HEADINGS --- */
+  h2.display-5 {
+    font-size: 1.9rem !important;
+    line-height: 1.3 !important;
+    padding: 0 10px !important;
+  }
+
+  h3 {
+    font-size: 1.5rem !important;
+  }
+
+  h5 {
+    font-size: 1.25rem !important;
+  }
+
+  /* --- PARAGRAPHS --- */
+  p.lead {
+    font-size: 1.05rem !important;
+    line-height: 1.6 !important;
+    padding: 0 8px !important;
+  }
+
+  p.fw-semibold,
+  .fs-5 {
+    font-size: 1rem !important;
+  }
+
+  /* --- LISTS --- */
+  ul li {
+    font-size: 1rem !important;
+    line-height: 1.55 !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* --- CARDS --- */
+  .card-body {
+    padding: 1.2rem !important;
+  }
+
+  .card {
+    margin-bottom: 18px !important;
+  }
+
+  .col-md-4,
+  .col-md-6 {
+    margin-bottom: 20px !important;
+  }
+
+  /* --- IMAGES FIX --- */
+  .card-img-top,
+  .project-card img {
+    height: auto !important;
+    max-height: 260px !important;
+    width: 100% !important;
+    object-fit: cover !important;
+    border-radius: 14px !important;
+  }
+
+  /* --- SECTIONS PADDING --- */
+  section {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  /* --- BUTTONS --- */
+  .btn-gradient {
+    font-size: 1rem !important;
+    padding: 10px 20px !important;
+    border-radius: 40px !important;
+  }
+
+  /* --- BADGES --- */
+  .badge {
+    font-size: 0.75rem !important;
+    padding: 6px 10px !important;
+  }
+
+  /* --- FLEX REVERSE FIX (Cybersecurity Section) --- */
+  .flex-md-row-reverse {
+    flex-direction: column-reverse !important;
+  }
+
+  /* --- ICON CIRCLE --- */
+  .icon-circle {
+    width: 55px !important;
+    height: 55px !important;
+  }
+
+}
+
+/* ==================== SMALL PHONE FIX (MAX 480PX) ==================== */
+@media (max-width: 480px) {
+
+  h2.display-5 {
+    font-size: 1.6rem !important;
+  }
+
+  h3 {
+    font-size: 1.3rem !important;
+  }
+
+  .project-card img {
+    max-height: 220px !important;
+  }
+
+  p.lead,
+  p.fw-semibold,
+  .fs-5 {
+    font-size: 0.95rem !important;
+  }
+
+  ul li {
+    font-size: 0.95rem !important;
+  }
+
+}
+
+</style>
+
+
+
+
+<!-- 💼 INDUSTRY PROJECT EXPERIENCE (Light Theme) --> 
+<section id="industry-projects" class="py-5 bg-light position-relative overflow-hidden">
+  <div class="container">
+
+    <!-- 🌟 Header -->
+    <div class="text-center mb-5">
+      <h2 class="fw-bold display-4 mb-3">
+        <i class="fa-solid fa-briefcase text-primary me-2"></i>
+        <span class="text-gradient">Industry Project Experience</span>
+      </h2>
+      <p class="lead text-secondary mx-auto fs-5" style="max-width: 900px;">
+        🚀 Master modern technologies with <b>real-world projects</b> guided by expert mentors.  
+        Build applications, secure systems, analyze data, and deploy solutions like a pro.
+      </p>
+    </div>
+
+    <!-- 🧩 Full Stack Development -->
+    <div class="row align-items-center mb-5 g-4">
+      <div class="col-md-6">
+        <img src="/edura/img/homepage/image6.jpg"
+             class="img-fluid rounded-4 shadow-lg" alt="Full Stack Development">
+      </div>
+      <div class="col-md-6">
+        <h3 class="fw-bold text-primary mb-3 fs-3"><i class="fa-solid fa-code me-2"></i> Full Stack Development</h3>
+        <p class="text-muted fs-5">
+          Develop scalable, responsive, and efficient web applications using industry-standard frameworks and tools.
+        </p>
+        <ul class="text-secondary fs-5 mb-4 lh-lg">
+          <li>💻 MERN Stack (MongoDB, Express, React, Node.js)</li>
+          <li>☕ Java + Spring Boot with RESTful APIs</li>
+          <li>🐍 Python Django / Flask Development</li>
+          <li>🧩 Git, GitHub & Agile Methodologies</li>
+          <li>🎨 Tailwind & Bootstrap UI Components</li>
+        </ul>
+        <span class="badge bg-primary-subtle text-primary fw-semibold fs-6 px-3 py-2">Web Development</span>
+      </div>
+    </div>
+
+    <!-- 🛡️ Cybersecurity -->
+    <div class="row align-items-center mb-5 flex-md-row-reverse g-4">
+      <div class="col-md-6">
+        <img src="/edura/img/homepage/image7.jpg"
+             class="img-fluid rounded-4 shadow-lg" alt="Cybersecurity">
+      </div>
+      <div class="col-md-6">
+        <h3 class="fw-bold text-danger mb-3 fs-3"><i class="fa-solid fa-shield-halved me-2"></i> Cybersecurity & Ethical Hacking</h3>
+        <p class="text-muted fs-5">
+          Protect networks and data through ethical hacking, penetration testing, and real-world security simulations.
+        </p>
+        <ul class="text-secondary fs-5 mb-4 lh-lg">
+          <li>🔍 Kali Linux, Burp Suite, Metasploit Framework</li>
+          <li>🌐 OWASP Top 10 Security Practices</li>
+          <li>🧠 Network Analysis using Wireshark & Nmap</li>
+          <li>🧱 System Hardening & Vulnerability Assessment</li>
+          <li>🔒 Secure Authentication & Encryption</li>
+        </ul>
+        <span class="badge bg-danger-subtle text-danger fw-semibold fs-6 px-3 py-2">Cybersecurity</span>
+      </div>
+    </div>
+
+    <!-- 🤖 Data Science & AI -->
+    <div class="row align-items-center mb-5 g-4">
+      <div class="col-md-6">
+        <img src="/edura/img/homepage/image8.jpg"
+             class="img-fluid rounded-4 shadow-lg" alt="Data Science & AI">
+      </div>
+      <div class="col-md-6">
+        <h3 class="fw-bold text-success mb-3 fs-3"><i class="fa-solid fa-brain me-2"></i> Data Science & Artificial Intelligence</h3>
+        <p class="text-muted fs-5">
+          Use real datasets to explore AI algorithms, build predictive models, and create data-driven insights.
+        </p>
+        <ul class="text-secondary fs-5 mb-4 lh-lg">
+          <li>🐍 Python, Pandas, NumPy, Scikit-learn</li>
+          <li>📊 Data Visualization: Power BI, Matplotlib, Seaborn</li>
+          <li>🧠 Deep Learning with TensorFlow & Keras</li>
+          <li>📈 Model Evaluation & Deployment</li>
+        </ul>
+        <span class="badge bg-success-subtle text-success fw-semibold fs-6 px-3 py-2">AI & Data Science</span>
+      </div>
+    </div>
+
+    <!-- ☁️ Cloud & DevOps -->
+    <div class="row align-items-center mb-5 flex-md-row-reverse g-4">
+      <div class="col-md-6">
+        <img src="/edura/img/homepage/image9.jpg"
+             class="img-fluid rounded-4 shadow-lg" alt="Cloud & DevOps">
+      </div>
+      <div class="col-md-6">
+        <h3 class="fw-bold text-info mb-3 fs-3"><i class="fa-solid fa-cloud-arrow-up me-2"></i> Cloud Computing & DevOps</h3>
+        <p class="text-muted fs-5">
+          Learn CI/CD workflows, automate deployments, and manage scalable infrastructure using cloud technologies.
+        </p>
+        <ul class="text-secondary fs-5 mb-4 lh-lg">
+          <li>☁️ AWS, Azure, Google Cloud</li>
+          <li>🐳 Docker, Kubernetes, Jenkins</li>
+          <li>⚙️ Infrastructure as Code: Terraform</li>
+          <li>🧩 Monitoring & Performance Optimization</li>
+        </ul>
+        <span class="badge bg-info-subtle text-info fw-semibold fs-6 px-3 py-2">Cloud & DevOps</span>
+      </div>
+    </div>
+
+    <!-- 🔧 IoT & Embedded Systems -->
+    <div class="row align-items-center mb-5 g-4">
+      <div class="col-md-6">
+<img src="/edura/img/homepage/image22.jpg" alt="IoT Technology Concept" class="img-fluid rounded-4 shadow">
+      </div>
+      <div class="col-md-6">
+        <h3 class="fw-bold text-warning mb-3 fs-3"><i class="fa-solid fa-microchip me-2"></i> IoT & Embedded Systems</h3>
+        <p class="text-muted fs-5">
+          Build real-time IoT applications by connecting hardware, sensors, and cloud platforms.
+        </p>
+        <ul class="text-secondary fs-5 mb-4 lh-lg">
+          <li>📡 Arduino, Raspberry Pi, ESP8266 Projects</li>
+          <li>⚙️ Sensor Data Processing & Cloud Connectivity</li>
+          <li>🌐 IoT Platforms: AWS IoT, Blynk, ThingSpeak</li>
+          <li>💡 Smart Devices for Home, Health & Industry</li>
+        </ul>
+        <span class="badge bg-warning-subtle text-warning fw-semibold fs-6 px-3 py-2">IoT & Embedded</span>
+      </div>
+    </div>
+
+    <!-- 🚀 CTA -->
+    <div class="text-center mt-5">
+      <a href="#contact" class="btn btn-gradient px-5 py-3 fw-bold shadow-lg fs-4">
+        Explore All Live Projects <i class="fa-solid fa-arrow-right ms-2"></i>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<style>
+
+/* ============================================
+   📱 Mobile Responsive Fix for Industry Project
+   ============================================ */
+@media (max-width: 992px) {
+
+  /* Reduce big heading sizes */
+  #industry-projects h2.display-4 {
+    font-size: 2rem !important;
+  }
+
+  #industry-projects h3.fs-3 {
+    font-size: 1.35rem !important;
+  }
+
+  /* Image fix */
+  #industry-projects img.img-fluid {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 260px !important;
+    object-fit: cover !important;
+    border-radius: 16px !important;
+  }
+
+  /* Proper spacing for columns */
+  #industry-projects .col-md-6 {
+    margin-bottom: 25px !important;
+  }
+
+  /* Paragraphs & lists */
+  #industry-projects p,
+  #industry-projects ul li {
+    font-size: 1rem !important;
+    line-height: 1.55 !important;
+  }
+
+  /* Badges */
+  #industry-projects .badge {
+    font-size: 0.9rem !important;
+    padding: 6px 12px !important;
+  }
+
+  /* Row reverse fix (Cybersec & DevOps) */
+  #industry-projects .flex-md-row-reverse {
+    flex-direction: column-reverse !important;
+  }
+
+  /* Container spacing */
+  #industry-projects .container {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+}
+
+/* Smallest devices */
+@media (max-width: 576px) {
+  #industry-projects h2.display-4 {
+    font-size: 1.7rem !important;
+  }
+  #industry-projects .fs-5 {
+    font-size: 0.95rem !important;
+  }
+  #industry-projects img {
+    max-height: 220px !important;
+  }
+}
+
+</style>
+
+<!-- 🏭 INDUSTRIAL TRAINING SECTION -->
+<section id="training" class="py-5" style="background: #ffffff; position: relative; margin-top: 120px; overflow: hidden;">
+  <div class="container position-relative">
+
+    <!-- Decorative Circles -->
+    <div class="d-none d-md-block" style="position: absolute; top: -130px; left: -110px; width: 280px; height: 280px; background: radial-gradient(circle, rgba(79,70,229,0.12), transparent 70%); border-radius: 50%;"></div>
+    <div class="d-none d-md-block" style="position: absolute; bottom: -130px; right: -110px; width: 280px; height: 280px; background: radial-gradient(circle, rgba(6,182,212,0.12), transparent 70%); border-radius: 50%;"></div>
+
+    <!-- Header -->
+    <div class="text-center mb-5 position-relative">
+      <h2 class="fw-bold display-6 mb-3 text-gradient">
+        <i class="fa-solid fa-industry me-2"></i> Industrial Training Program
+      </h2>
+      <p class="lead text-dark mx-auto" style="max-width: 850px;">
+        Empower your career with <strong>real-world skills</strong> through industry-level training at Edura Consulting.
+        Work on live projects, get mentored by experts, and prepare for your dream job.
+      </p>
+    </div>
+
+    <!-- Training Cards -->
+    <div class="row g-4">
+      
+      <!-- Card Item -->
+      <div class="col-12 col-sm-6 col-lg-4">
+        <div class="training-card h-100 shadow-sm">
+          <div class="img-box">
+            <img src="/edura/img/homepage/image23.jpg" alt="Professional Training">
+          </div>
+          <div class="content p-4 text-center">
+            <i class="fa-solid fa-chalkboard-teacher fa-2x text-primary mb-3"></i>
+            <h5 class="fw-bold">Professional Training</h5>
+            <p class="text-muted">Hands-on sessions in <strong>Java, Python, DevOps, AWS</strong> guided by certified mentors.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg-4">
+        <div class="training-card h-100 shadow-sm">
+          <div class="img-box">
+            <img src="/edura/img/homepage/image24.jpg" alt="6 Weeks Training">
+          </div>
+          <div class="content p-4 text-center">
+            <i class="fa-solid fa-stopwatch fa-2x text-success mb-3"></i>
+            <h5 class="fw-bold">6 Weeks Intensive</h5>
+            <p class="text-muted">Fast-track training with practical tasks and personal project evaluations.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg-4">
+        <div class="training-card h-100 shadow-sm">
+          <div class="img-box">
+            <img src="/edura/img/homepage/image25.jpg" alt="6 Months Training">
+          </div>
+          <div class="content p-4 text-center">
+            <i class="fa-solid fa-calendar-days fa-2x text-info mb-3"></i>
+            <h5 class="fw-bold">6 Months Advanced</h5>
+            <p class="text-muted">Deep-dive 6-month program with complete job-placement support.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg-4">
+        <div class="training-card h-100 shadow-sm">
+          <div class="img-box">
+            <img src="/edura/img/homepage/image1.jpg" alt="Live Project">
+          </div>
+          <div class="content p-4 text-center">
+            <i class="fa-solid fa-diagram-project fa-2x text-warning mb-3"></i>
+            <h5 class="fw-bold">Live Project Experience</h5>
+            <p class="text-muted">Gain real-world exposure by working directly on client-based projects.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg-4">
+        <div class="training-card h-100 shadow-sm">
+          <div class="img-box">
+            <img src="/edura/img/homepage/image27.jpg" alt="Emerging Technologies">
+          </div>
+          <div class="content p-4 text-center">
+            <i class="fa-solid fa-microchip fa-2x text-danger mb-3"></i>
+            <h5 class="fw-bold">Emerging Technologies</h5>
+            <p class="text-muted">Learn <strong>AI, Cloud, Cybersecurity</strong> and modern automation tools.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg-4">
+        <div class="training-card h-100 shadow-sm">
+          <div class="img-box">
+            <img src="/edura/img/homepage/image28.jpg" alt="Mentorship">
+          </div>
+          <div class="content p-4 text-center">
+            <i class="fa-solid fa-user-tie fa-2x text-secondary mb-3"></i>
+            <h5 class="fw-bold">Career Mentorship</h5>
+            <p class="text-muted">1:1 mentoring for resume building, mock interviews & career growth.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CTA -->
+    <div class="text-center mt-5">
+      <a href="/training-details" class="btn btn-gradient px-5 py-3 fw-bold shadow-lg">
+        Explore Programs <i class="fa-solid fa-arrow-right ms-2"></i>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- 🌈 STYLE -->
+<style>
+  #training {
+    scroll-margin-top: 90px;
+    font-family: "Poppins", sans-serif;
+  }
+
+  .text-gradient {
+    background: linear-gradient(90deg, #004aad, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Button */
+  .btn-gradient {
+    background: linear-gradient(90deg, #004aad, #06b6d4);
+    color: #fff !important;
+    border-radius: 50px;
+    transition: 0.3s;
+  }
+  .btn-gradient:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(0, 74, 173, 0.35);
+  }
+
+  /* Cards */
+  .training-card {
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: 0.35s;
+    border: 1px solid #e5e7eb;
+  }
+  .training-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 30px rgba(0, 0, 0, 0.08);
+  }
+
+  .training-card .img-box img {
+    height: 220px;
+    width: 100%;
+    object-fit: cover;
+    transition: 0.6s;
+  }
+  .training-card:hover img {
+    transform: scale(1.06);
+  }
+
+  /* Mobile Fixes */
+  @media(max-width: 576px) {
+    #training h2 {
+      font-size: 1.9rem;
+    }
+    .training-card .img-box img {
+      height: 180px;
+    }
+  }
+</style>
+
+
+
+<!-- 💬 Testimonial Section (Dark Corporate) -->
+<section id="testimonials" class="py-5 position-relative" style="background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);">
+  <div class="container py-5 text-white">
+
+    <!-- Header -->
+    <div class="text-center mb-5">
+      <div class="d-inline-flex align-items-center justify-content-center rounded-pill px-4 py-2 mb-3"
+        style="background: linear-gradient(90deg, #facc15, #fbbf24);">
+        <i class="fa-solid fa-trophy text-dark me-2 fs-5"></i>
+        <h6 class="text-uppercase fw-bold mb-0 text-dark">Student Testimonials</h6>
+      </div>
+
+      <h1 class="fw-bold display-6 mb-3">What Our Learners Say</h1>
+
+      <p class="text-light opacity-75 mx-auto" style="max-width: 650px;">
+        Empowering professionals worldwide — hear from those who transformed their careers with us.
+      </p>
+    </div>
+
+    <!-- Carousel -->
+    <div class="owl-carousel testimonial-carousel">
+
+      <!-- Testimonial Card -->
+      <div th:each="test : ${testimonials}" class="testimonial-item shadow-lg rounded-4 p-4 mx-2 text-center position-relative"
+        style="background: #1e293b;">
+
+        <!-- Ribbon -->
+        <div class="ribbon-gold position-absolute top-0 end-0 p-2"
+          style="background: linear-gradient(90deg, #facc15, #fbbf24); border-bottom-left-radius: 8px;">
+          <i class="fa-solid fa-award text-dark"></i>
+        </div>
+
+        <!-- Image -->
+        <img th:src="@{${test.image}}" th:alt="${test.name}"
+          class="border border-3 border-warning rounded-circle mb-3"
+          style="width: 90px; height: 90px; object-fit: cover;">
+
+        <!-- Name -->
+        <h5 class="fw-bold text-white mb-1" th:text="${test.name}">Student Name</h5>
+        <p class="text-warning small fw-semibold mb-3" th:text="${test.profession}">Designation</p>
+
+        <!-- Message -->
+        <div class="testimonial-text bg-dark rounded-3 px-4 py-3 position-relative text-light">
+          <i class="fa-solid fa-quote-left text-warning opacity-50 fs-2 position-absolute"
+            style="top: 8px; left: 12px;"></i>
+
+          <p class="mb-0 fst-italic" th:text="${test.message}">
+            The instructors helped me bridge the gap between theory and real-world applications.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 🟡 CSS (Responsive + Styling) -->
+<style>
+  #testimonials {
+    font-family: "Poppins", sans-serif;
+  }
+
+  /* Carousel card */
+  .testimonial-item {
+    min-height: 360px;
+    transition: 0.4s;
+  }
+  .testimonial-item:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 35px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Ribbon */
+  .ribbon-gold {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Mobile Optimization */
+  @media(max-width: 576px) {
+    #testimonials h1 {
+      font-size: 1.8rem;
+    }
+    .testimonial-item {
+      padding: 1.2rem !important;
+    }
+    .testimonial-text {
+      padding: 1rem !important;
+    }
+    .testimonial-item img {
+      width: 70px !important;
+      height: 70px !important;
+    }
+  }
+</style>
+
+
+<!-- 👨‍🏫 Expert Instructors Section (Dark Corporate) -->
+<section id="team" class="py-5 position-relative" style="background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);">
+  <div class="container py-5 text-white">
+
+    <!-- Header -->
+    <div class="text-center mb-5">
+      <div class="d-inline-flex align-items-center justify-content-center rounded-pill px-4 py-2 mb-3"
+        style="background: linear-gradient(90deg, #fbbf24, #facc15);">
+        <i class="fa-solid fa-users text-dark me-2 fs-5"></i>
+        <h6 class="text-uppercase fw-bold mb-0 text-dark">Our Trainers</h6>
+      </div>
+
+      <h1 class="fw-bold display-6 mb-3">Meet Our Expert Instructors</h1>
+
+      <p class="text-light opacity-75 mx-auto" style="max-width: 650px;">
+        Industry-certified professionals shaping the future of technology and innovation.
+      </p>
+    </div>
+
+    <!-- Instructor Cards -->
+    <div class="row g-4 justify-content-center">
+      <div th:each="member : ${team}" class="col-lg-3 col-md-6 col-sm-10">
+        
+        <div class="team-card rounded-4 border-0 shadow-lg overflow-hidden text-center p-4 h-100 position-relative"
+          style="background: #1e293b;">
+
+          <!-- Gold Badge -->
+          <div class="badge-top position-absolute top-0 end-0 text-dark rounded-start-pill px-3 py-1 small shadow-sm"
+            style="background: linear-gradient(90deg, #facc15, #fbbf24); font-weight: 600;">
+            <i class="fa-solid fa-certificate me-1"></i> Certified
+          </div>
+
+          <!-- Instructor Image -->
+          <div class="team-img position-relative overflow-hidden rounded-circle mx-auto mb-4"
+            style="width: 160px; height: 160px;">
+            <img th:src="@{${member.image}}" th:alt="${member.name}"
+              class="w-100 h-100 object-fit-cover rounded-circle border border-3 border-warning">
+
+            <div class="overlay d-flex align-items-center justify-content-center">
+              <div class="social-links">
+                <a href="#" class="btn btn-outline-light btn-sm rounded-circle mx-1"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" class="btn btn-outline-light btn-sm rounded-circle mx-1"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="btn btn-outline-light btn-sm rounded-circle mx-1"><i class="fab fa-instagram"></i></a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Info -->
+          <h5 class="fw-bold mb-1 text-white" th:text="${member.name}">Instructor Name</h5>
+
+          <p class="text-warning small mb-3 fw-semibold" th:text="${member.designation}">Designation</p>
+
+          <p class="text-light small mb-0 opacity-75">
+            Dedicated to helping students achieve excellence through real-world insights.
+          </p>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 🖌 Custom Styling -->
+<style>
+  .team-card {
+    transition: 0.4s ease;
+  }
+  .team-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 18px 35px rgba(250, 191, 36, 0.25);
+  }
+
+  .team-img .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(250, 191, 36, 0.25);
+    opacity: 0;
+    transition: 0.4s ease;
+    border-radius: 50%;
+  }
+  .team-card:hover .overlay {
+    opacity: 1;
+  }
+
+  .social-links a:hover {
+    background: #facc15 !important;
+    color: #000 !important;
+    border-color: #facc15 !important;
+  }
+
+  /* Mobile Adjustments */
+  @media (max-width: 576px) {
+    #team h1 {
+      font-size: 1.8rem;
+    }
+    .team-card {
+      padding: 1.5rem !important;
+    }
+    .team-img {
+      width: 130px !important;
+      height: 130px !important;
+    }
+    .team-card p {
+      font-size: 0.85rem;
+    }
+  }
+</style>
+
+
+<!-- 🌟 About Edura Consulting - Bootstrap Optimized -->
+<section id="about" class="py-5" style="background: linear-gradient(180deg, #f8fbff 0%, #eaf3ff 100%);">
+  <div class="container py-5">
+
+    <!-- 🏷️ Section Header -->
+    <div class="text-center mb-5">
+      <h6 class="text-uppercase fw-bold mb-3" style="color:#007bff; letter-spacing: 1px;">Who We Are</h6>
+      <h1 class="fw-bold display-5 mb-3 text-gradient">About Edura Consulting</h1>
+      <p class="text-secondary fs-5 mx-auto" style="max-width: 780px;">
+        Transforming learners into industry-ready professionals through world-class training, mentorship, and hands-on experience.
+      </p>
+    </div>
+
+    <!-- 🧩 Card 1 -->
+    <div class="card shadow-lg border-0 rounded-4 mb-5">
+      <div class="row align-items-center g-0">
+        <div class="col-lg-6">
+          <img src="https://images.pexels.com/photos/3184339/pexels-photo-3184339.jpeg?auto=compress&cs=tinysrgb&w=1200"
+               alt="Empowering Education"
+               class="img-fluid rounded-start-4 full-img">
+        </div>
+
+        <div class="col-lg-6 p-5">
+          <h3 class="fw-bold mb-3 display-6 text-dark">
+            <span class="text-gradient">Edura Consulting</span> – Guiding Your Career Towards Excellence
+          </h3>
+          <p class="text-secondary fs-5">
+            Founded in <b>2010</b>, we lead the way in <b>career-focused IT education</b> for students and professionals alike — bridging the gap between theory and practice.
+          </p>
+          <p class="text-secondary fs-5 mb-0">
+            Our partnerships with <b>Microsoft, Cisco, RedHat,</b> and <b>CompTIA</b> ensure global recognition and top-tier learning experiences.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🧩 Card 2 -->
+    <div class="card shadow-lg border-0 rounded-4 mb-5">
+      <div class="row align-items-center g-0 flex-lg-row-reverse">
+        <div class="col-lg-6">
+          <img src="https://images.pexels.com/photos/3861958/pexels-photo-3861958.jpeg?auto=compress&cs=tinysrgb&w=1200"
+               alt="Training Excellence"
+               class="img-fluid rounded-end-4 full-img">
+        </div>
+
+        <div class="col-lg-6 p-5">
+          <h3 class="fw-bold mb-3 display-6 text-dark">
+            Delivering <span class="text-gradient">World-Class Learning Experiences</span>
+          </h3>
+          <p class="text-secondary fs-5">
+            Our mission is to provide <b>hands-on, project-based learning</b> guided by certified mentors who shape confident, job-ready professionals.
+          </p>
+
+          <ul class="list-unstyled mt-3">
+            <li class="mb-2 fs-5">
+              <i class="fa-solid fa-circle-check text-success me-2"></i> Real-world project exposure
+            </li>
+            <li class="mb-2 fs-5">
+              <i class="fa-solid fa-circle-check text-success me-2"></i> Certified & experienced trainers
+            </li>
+            <li class="mb-2 fs-5">
+              <i class="fa-solid fa-circle-check text-success me-2"></i> Personalized mentorship & lab support
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🧩 Card 3 -->
+    <div class="card shadow-lg border-0 rounded-4 mb-5">
+      <div class="row align-items-center g-0">
+        <div class="col-lg-6">
+          <img src="https://images.pexels.com/photos/3184328/pexels-photo-3184328.jpeg?auto=compress&cs=tinysrgb&w=1200"
+               alt="Vision for the Future"
+               class="img-fluid rounded-start-4 full-img">
+        </div>
+
+        <div class="col-lg-6 p-5">
+          <h3 class="fw-bold mb-3 display-6 text-dark">
+            Shaping the <span class="text-gradient">Future of Skill Development</span>
+          </h3>
+          <p class="text-secondary fs-5">
+            We’re committed to driving <b>innovation in digital education</b> — enabling learners to thrive in today’s fast-changing tech landscape.
+          </p>
+          <p class="text-secondary fs-5 mb-0">
+            Our programs empower students to turn ambitions into achievements with future-ready skills.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🏆 Awards Section -->
+    <div class="text-center mt-5">
+      <h3 class="fw-bold mb-5 text-dark">
+        <i class="fa-solid fa-trophy text-warning me-2" style="font-size: 2.5rem;"></i>
+        <span class="text-gradient">Awards & Achievements</span>
+      </h3>
+
+      <div class="row g-4 justify-content-center">
+        <!-- Award Item -->
+        <div class="col-md-6 col-lg-3">
+          <div class="award-card p-4 rounded-4 shadow-sm bg-white h-100">
+            <div class="icon mb-3"><i class="fa-solid fa-trophy"></i></div>
+            <h5 class="fw-bold text-dark mb-2">Global Education Award 2024</h5>
+            <p class="text-secondary small mb-0">Recognized for excellence in IT learning innovation.</p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          <div class="award-card p-4 rounded-4 shadow-sm bg-white h-100">
+            <div class="icon mb-3"><i class="fa-solid fa-medal"></i></div>
+            <h5 class="fw-bold text-dark mb-2">Top Skill Institute 2023</h5>
+            <p class="text-secondary small mb-0">Awarded for skill-driven learning excellence.</p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          <div class="award-card p-4 rounded-4 shadow-sm bg-white h-100">
+            <div class="icon mb-3"><i class="fa-solid fa-award"></i></div>
+            <h5 class="fw-bold text-dark mb-2">Best IT Training Partner 2022</h5>
+            <p class="text-secondary small mb-0">Honored for strong corporate learning alliances.</p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          <div class="award-card p-4 rounded-4 shadow-sm bg-white h-100">
+            <div class="icon mb-3"><i class="fa-solid fa-crown"></i></div>
+            <h5 class="fw-bold text-dark mb-2">Innovation in Education 2021</h5>
+            <p class="text-secondary small mb-0">For pioneering modern digital learning frameworks.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 🎨 Clean Custom Styles -->
+<style>
+  .text-gradient {
+    background: linear-gradient(90deg, #0d6efd, #00b4d8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .full-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: 0.5s ease;
+  }
+
+  .full-img:hover {
+    transform: scale(1.04);
+    box-shadow: 0 15px 35px rgba(13, 110, 253, 0.25);
+  }
+
+  .card {
+    overflow: hidden;
+    transition: 0.4s;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 50px rgba(13, 110, 253, 0.15);
+  }
+
+  .award-card {
+    transition: 0.4s;
+    border: 2px solid rgba(13, 110, 253, 0.1);
+  }
+
+  .award-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(13, 110, 253, 0.3);
+    box-shadow: 0 20px 40px rgba(13, 110, 253, 0.1);
+  }
+
+  .award-card .icon i {
+    font-size: 3rem;
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+</style>
+
+
+
+
+
+
+
+ <!-- 🌟 Footer Start -->
+<footer class="footer-section text-light pt-5 position-relative overflow-hidden">
+  <div class="container position-relative" style="z-index:2;">
+    <div class="row gy-5">
+
+      <!-- Brand Info -->
+      <div class="col-lg-4 col-md-6">
+        <h4 class="fw-bold mb-3 text-white">
+          <i class="fa-solid fa-graduation-cap me-2 text-warning"></i> Edura Consulting
+        </h4>
+        <p class="text-white-50 mb-4">
+          Empowering students through <b>Internship</b>, <b>Industrial Training</b>, 
+          and <b>Job-Oriented Programs</b>.  
+          Building industry-ready professionals with mentorship and skill-based learning.
+        </p>
+
+        <!-- Social Icons -->
+        <div class="d-flex">
+          <a href="https://wa.me/919876543210" class="social-btn me-2">
+            <i class="fab fa-whatsapp"></i>
+          </a>
+          <a href="mailto:query@edura.com" class="social-btn me-2">
+            <i class="fa fa-envelope"></i>
+          </a>
+          <a href="#" class="social-btn me-2">
+            <i class="fab fa-facebook-f"></i>
+          </a>
+          <a href="#" class="social-btn">
+            <i class="fab fa-linkedin-in"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="col-lg-2 col-md-6">
+        <h6 class="fw-bold text-uppercase text-white mb-3">Quick Links</h6>
+        <ul class="list-unstyled footer-links">
+          <li><a href="/" class="text-white-50 text-decoration-none">Home</a></li>
+          <li><a href="/about" class="text-white-50 text-decoration-none">About Us</a></li>
+          <li><a href="/courses" class="text-white-50 text-decoration-none">Courses</a></li>
+          <li><a href="/contact" class="text-white-50 text-decoration-none">Contact</a></li>
+        </ul>
+      </div>
+
+      <!-- Programs -->
+      <div class="col-lg-3 col-md-6">
+        <h6 class="fw-bold text-uppercase text-white mb-3">Programs</h6>
+        <ul class="list-unstyled footer-links">
+          <li><a href="#" class="text-white-50 text-decoration-none">Internship Program (45 Days)</a></li>
+          <li><a href="#" class="text-white-50 text-decoration-none">Industry Standard Projects</a></li>
+          <li><a href="#" class="text-white-50 text-decoration-none">Industrial Training (4–6 Months)</a></li>
+          <li><a href="#" class="text-white-50 text-decoration-none">Job Assurance Program</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact Info -->
+      <div class="col-lg-3 col-md-6">
+        <h6 class="fw-bold text-uppercase text-white mb-3">Contact</h6>
+        <ul class="list-unstyled text-white-50">
+          <li class="mb-2"><i class="fa fa-map-marker-alt me-2 text-warning"></i> Hazaribagh, Jharkhand, India</li>
+          <li class="mb-2"><i class="fa fa-phone me-2 text-warning"></i> +91 89765 65340</li>
+          <li><i class="fa fa-envelope me-2 text-warning"></i> info@eduraconsulting.com</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Divider -->
+    <hr class="border-light opacity-25 mt-5 mb-3">
+
+    <!-- Copyright -->
+    <div class="text-center small">
+      <p class="mb-0 text-white-50">
+        © 2025 <strong class="text-white">Edura Consulting</strong>. All Rights Reserved.  
+        | Crafted with ❤️ by the Edura Team
+      </p>
+    </div>
+
+  </div>
+
+  <!-- Gradient Overlay -->
+  <div class="footer-gradient"></div>
+</footer>
+<!-- 🌟 Footer End -->
+
+
+<!-- 🎨 Custom Footer Styles -->
+<style>
+  .footer-section {
+    background: radial-gradient(circle at top left, #0a1930, #000814);
+  }
+
+  .footer-gradient {
+    position: absolute;
+    top: 0;
+    left: -40%;
+    width: 200%;
+    height: 100%;
+    background: radial-gradient(circle at 30% 30%, rgba(13,110,253,0.25), transparent 70%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Social Button */
+  .social-btn {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 50%;
+    color: #fff;
+    transition: 0.3s;
+  }
+
+  .social-btn:hover {
+    background: #0d6efd;
+    border-color: #0d6efd;
+    transform: translateY(-4px);
+    color: #fff !important;
+    box-shadow: 0 0 12px rgba(13, 110, 253, 0.7);
+  }
+
+  /* Footer Links */
+  .footer-links li {
+    margin-bottom: 0.6rem;
+  }
+
+  .footer-links a:hover {
+    color: #fff !important;
+    text-shadow: 0 0 8px rgba(13, 202, 240, 0.8);
+  }
+</style>
+
+    
+    
+</body>
+</html>
