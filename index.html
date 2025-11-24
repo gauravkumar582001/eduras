@@ -167,8 +167,11 @@
         <ul class="navbar-nav ms-auto fw-semibold align-items-lg-center">
           <li class="nav-item"><a href="#" class="nav-link active">Home</a></li>
 
+          <!-- Services Dropdown -->
           <li class="nav-item dropdown">
-            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Services</a>
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+              Services
+            </a>
             <ul class="dropdown-menu border-0 shadow rounded-3">
               <li><a href="#paas" class="dropdown-item"><i class="fa-solid fa-briefcase me-2 text-primary"></i> Placement as a Service</a></li>
               <li><a href="#it-consultancy" class="dropdown-item"><i class="fa-solid fa-code me-2 text-success"></i> IT Consultancy</a></li>
@@ -187,10 +190,10 @@
   </nav>
 </header>
 
-<!-- 🔹 Auto spacing below header -->
+<!-- Spacer -->
 <div class="header-spacer"></div>
 
-<!-- 🎨 Styling -->
+<!-- CSS -->
 <style>
   .fixed-header { position: fixed; top: 0; left: 0; width: 100%; z-index: 1050; }
   .topbar { background: linear-gradient(90deg, #0a1930, #004aad); }
@@ -204,7 +207,7 @@
     animation: pulse-glow 1.5s infinite alternate ease-in-out;
   }
 
-  @keyframes pulse-glow { from { transform: scale(1); } to { transform: scale(1.1);} }
+  @keyframes pulse-glow { from { transform: scale(1);} to { transform: scale(1.1);} }
 
   .modern-navbar .nav-link {
     color: #333!important; margin: 0 0.9rem; position: relative;
@@ -248,7 +251,7 @@
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- ✅ Auto Close Mobile Navbar Fix -->
+<!-- Mobile Auto Close Navbar -->
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const navbar = document.getElementById('mainNavbar');
@@ -264,6 +267,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 </script>
+
 
 
 <!-- 🌟 Corporate Hero Carousel (Fully Responsive) -->
